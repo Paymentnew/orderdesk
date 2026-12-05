@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.auth import require_token
@@ -31,7 +31,12 @@ def update_order(order_id: int, body: Order):
 
 
 @router.get("")
-def list_orders():
+def list_orders(page: int | None = Query(default=None, ge=1), page_size: int | None = Query(default=None, ge=1, le=100)):
     with connect() as conn:
-        rows = conn.execute("SELECT * FROM orders ORDER BY id").fetchall()
+        if page is None and page_size is None:
+            rows = conn.execute("SELECT * FROM orders ORDER BY id").fetchall()
+        else:
+            page = page or 1
+            page_size = page_size or 20
+            rows = conn.execute("SELECT * FROM orders ORDER BY id LIMIT ? OFFSET ?", (page_size, (page - 1) * page_size)).fetchall()
     return [dict(r) for r in rows]
