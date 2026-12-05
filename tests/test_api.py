@@ -24,3 +24,13 @@ def test_customers_require_token():
 def test_total_after_new_order():
     client.post("/orders", json={"customer_id": 1, "amount": 500}, headers=AUTH)
     assert client.get("/dashboard/totals").json()["total_sales"] == 500
+
+
+def test_total_after_order_update():
+    response = client.post("/orders", json={"customer_id": 1, "amount": 500}, headers=AUTH)
+    order_id = response.json()["id"]
+    total_before_update = client.get("/dashboard/totals").json()["total_sales"]
+
+    client.put(f"/orders/{order_id}", json={"customer_id": 1, "amount": 750}, headers=AUTH)
+
+    assert client.get("/dashboard/totals").json()["total_sales"] == total_before_update + 250

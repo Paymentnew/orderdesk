@@ -27,6 +27,7 @@ def update_order(order_id: int, body: Order):
         cur = conn.execute("UPDATE orders SET customer_id = ?, amount = ? WHERE id = ?", (body.customer_id, body.amount, order_id))
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail="Order not found")
+    totals.clear_cache()
     return {"id": order_id, **body.model_dump()}
 
 
